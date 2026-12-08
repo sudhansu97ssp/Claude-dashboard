@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Claude Architect Prep — Uniform Design System Tokens
+   Aesthetic: Sober, classy, editorial minimalism (inspired by Anthropic & aicertguides.com)
+   ========================================================================== */
+
+:root {
+  /* Surfaces — Warm Alabaster & Parchment */
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1ec;
+  --bg-elevated: #ffffff;
+  --bg-code: #f5f3ee;
+
+  /* Ink — Deep Charcoal & Warm Slate */
+  --text-primary: #181715;
+  --text-secondary: #5c5852;
+  --text-muted: #888278;
+
+  /* Borders & Hairlines */
+  --border-subtle: #eae6dd;
+  --border-default: #ded8cc;
+  --border-strong: #c8c0b2;
+
+  /* Accent — Refined Terracotta / Claude Amber */
+  --accent: #c96442;
+  --accent-hover: #b45434;
+  --accent-soft: rgba(201, 100, 66, 0.1);
+  --accent-border: rgba(201, 100, 66, 0.28);
+
+  /* Semantic Status — Muted, Sovereign Tones */
+  --success: #2a6f5b;
+  --success-soft: rgba(42, 111, 91, 0.1);
+  --success-border: rgba(42, 111, 91, 0.25);
+
+  --warning: #9c6522;
+  --warning-soft: rgba(156, 101, 34, 0.1);
+  --warning-border: rgba(156, 101, 34, 0.25);
+
+  --danger: #a23934;
+  --danger-soft: rgba(162, 57, 52, 0.09);
+  --danger-border: rgba(162, 57, 52, 0.25);
+
+  --info: #375c7d;
+  --info-soft: rgba(55, 92, 125, 0.1);
+
+  /* Typography */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing & Layout */
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  --content-max-width: 1180px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(24, 23, 21, 0.04);
+  --shadow-sm: 0 2px 8px rgba(24, 23, 21, 0.05), 0 1px 2px rgba(24, 23, 21, 0.03);
+  --shadow-md: 0 8px 24px rgba(24, 23, 21, 0.07), 0 2px 6px rgba(24, 23, 21, 0.04);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-base: 220ms var(--ease-out);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #121110;
+  --bg-surface: #1a1917;
+  --bg-subtle: #23211e;
+  --bg-elevated: #211f1c;
+  --bg-code: #161513;
+
+  --text-primary: #f2efe8;
+  --text-secondary: #a8a298;
+  --text-muted: #767067;
+
+  --border-subtle: #272420;
+  --border-default: #332f29;
+  --border-strong: #474139;
+
+  --accent: #d97757;
+  --accent-hover: #e58768;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --accent-border: rgba(217, 119, 87, 0.32);
+
+  --success: #4ca387;
+  --success-soft: rgba(76, 163, 135, 0.14);
+  --success-border: rgba(76, 163, 135, 0.28);
+
+  --warning: #d49648;
+  --warning-soft: rgba(212, 150, 72, 0.14);
+  --warning-border: rgba(212, 150, 72, 0.28);
+
+  --danger: #d96b66;
+  --danger-soft: rgba(217, 107, 102, 0.14);
+  --danger-border: rgba(217, 107, 102, 0.28);
+
+  --info: #6d9ac4;
+  --info-soft: rgba(109, 154, 196, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-serif {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Print optimization for Quick Reference Cheat Sheets & Guidelines */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print,
+  .app-sidebar,
+  .app-header {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #d4d4d4 !important;
+    break-inside: avoid;
+  }
+}
