@@ -21,14 +21,27 @@ export interface Lesson {
   domainId: string;
   title: string;
   durationMinutes: number;
+  moduleStep?: number;
+  stageLabel?: string;
+  prerequisites?: string[];
   summary: string;
   keyTakeaways: string[];
   deepDive: string[];
+  pitfalls?: string[];
   codeExample?: {
     title: string;
     language: string;
     code: string;
   };
+  additionalExamples?: {
+    title: string;
+    language: string;
+    code: string;
+  }[];
+  interviewQuestions?: {
+    question: string;
+    expectedAnswer: string;
+  }[];
   examTip: string;
   versionDivergence?: string;
 }

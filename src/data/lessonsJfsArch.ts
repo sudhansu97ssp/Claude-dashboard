@@ -5,6 +5,8 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d1-l1',
       domainId: 'ja-d1',
+      moduleStep: 1,
+      stageLabel: 'Stage 1 · High-Scale Distributed System Design',
       title: 'Distributed Rate Limiter Architecture (Token Bucket + Redis Lua)',
       durationMinutes: 20,
       summary:
@@ -23,6 +25,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d1-l2',
       domainId: 'ja-d1',
+      moduleStep: 2,
+      stageLabel: 'Stage 1 · High-Scale Distributed System Design',
+      prerequisites: ['ja-d1-l1'],
       title: 'High-Scale Payment Ledger & Double-Entry Idempotency Design',
       durationMinutes: 22,
       summary:
@@ -41,6 +46,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d1-l3',
       domainId: 'ja-d1',
+      moduleStep: 3,
+      stageLabel: 'Stage 1 · High-Scale Distributed System Design',
+      prerequisites: ['ja-d1-l2'],
       title: 'Multi-Tenant SaaS Isolation: Shared DB vs Schema vs Database-Per-Tenant',
       durationMinutes: 18,
       summary:
@@ -59,6 +67,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d1-l4',
       domainId: 'ja-d1',
+      moduleStep: 4,
+      stageLabel: 'Stage 1 · High-Scale Distributed System Design',
+      prerequisites: ['ja-d1-l3'],
       title: 'CQRS, Read Replicas & Replication Lag Handling in React/Spring',
       durationMinutes: 18,
       summary:
@@ -79,6 +90,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d2-l1',
       domainId: 'ja-d2',
+      moduleStep: 5,
+      stageLabel: 'Stage 2 · Containers, Kubernetes & Spring Cloud',
+      prerequisites: ['ja-d1-l1'],
       title: 'Containerizing Spring Boot & React: Multi-Stage Builds & JVM Sizing',
       durationMinutes: 16,
       summary:
@@ -97,6 +111,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d2-l2',
       domainId: 'ja-d2',
+      moduleStep: 6,
+      stageLabel: 'Stage 2 · Containers, Kubernetes & Spring Cloud',
+      prerequisites: ['ja-d2-l1'],
       title: 'Kubernetes Probes, Graceful Shutdown & Zero-Downtime Rollouts',
       durationMinutes: 18,
       summary:
@@ -115,6 +132,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d2-l3',
       domainId: 'ja-d2',
+      moduleStep: 7,
+      stageLabel: 'Stage 2 · Containers, Kubernetes & Spring Cloud',
+      prerequisites: ['ja-d2-l2'],
       title: 'Cloud Architecture (AWS/Azure), Blue-Green vs Canary & CI/CD Gates',
       durationMinutes: 16,
       summary:
@@ -133,6 +153,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d2-l4',
       domainId: 'ja-d2',
+      moduleStep: 8,
+      stageLabel: 'Stage 2 · Containers, Kubernetes & Spring Cloud',
+      prerequisites: ['ja-d2-l2'],
       title: 'Spring Cloud Patterns: Config Server, Gateway & Discovery vs K8s DNS',
       durationMinutes: 16,
       summary:
@@ -153,6 +176,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d3-l1',
       domainId: 'ja-d3',
+      moduleStep: 9,
+      stageLabel: 'Stage 3 · Enterprise Auth, OAuth 2.1/PKCE & OWASP',
+      prerequisites: ['ja-d2-l4'],
       title: 'OAuth 2.1, OIDC Authorization Code + PKCE & BFF Security for React',
       durationMinutes: 20,
       summary:
@@ -171,6 +197,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d3-l2',
       domainId: 'ja-d3',
+      moduleStep: 10,
+      stageLabel: 'Stage 3 · Enterprise Auth, OAuth 2.1/PKCE & OWASP',
+      prerequisites: ['ja-d3-l1'],
       title: 'OWASP Top 10 Defense, Secrets Rotation & PII Compliance',
       durationMinutes: 18,
       summary:
@@ -191,6 +220,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d4-l1',
       domainId: 'ja-d4',
+      moduleStep: 11,
+      stageLabel: 'Stage 4 · Observability & Enterprise Testing Pyramid',
+      prerequisites: ['ja-d2-l2'],
       title: 'OpenTelemetry Distributed Tracing, MDC Logging & Micrometer Metrics',
       durationMinutes: 18,
       summary:
@@ -209,6 +241,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d4-l2',
       domainId: 'ja-d4',
+      moduleStep: 12,
+      stageLabel: 'Stage 4 · Observability & Enterprise Testing Pyramid',
+      prerequisites: ['ja-d4-l1'],
       title: 'Testing Pyramid: JUnit 5, Mockito, Testcontainers & React Integration Tests',
       durationMinutes: 18,
       summary:
@@ -229,6 +264,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d5-l1',
       domainId: 'ja-d5',
+      moduleStep: 13,
+      stageLabel: 'Stage 5 · Deloitte Consulting & Managerial Rounds',
+      prerequisites: ['ja-d1-l3', 'ja-d4-l2'],
       title: 'Deloitte 5-YOE STAR Behavioral Framework & Technical Leadership',
       durationMinutes: 18,
       summary:
@@ -247,6 +285,9 @@ export const JFS_ARCH_LESSONS: Record<string, Lesson[]> = {
     {
       id: 'ja-d5-l2',
       domainId: 'ja-d5',
+      moduleStep: 14,
+      stageLabel: 'Stage 5 · Deloitte Consulting & Managerial Rounds',
+      prerequisites: ['ja-d5-l1'],
       title: 'Client Consulting Scenarios: Strangler Fig Modernization & Scope Negotiation',
       durationMinutes: 18,
       summary:

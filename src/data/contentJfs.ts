@@ -144,10 +144,63 @@ public void processOrder(Order o) {
       },
     ],
   },
+  {
+    id: 'blog-jfs-6',
+    title: 'Spring AI 1.0 in Enterprise Java: ChatClient, Multi-Tenant RAG & Safe Tool Calling',
+    subtitle:
+      'Adding production Generative AI to Spring Boot 3 microservices with vendor portability, pgvector RAG, @Tool beans, and guardrails.',
+    trackId: 'JFS_BOTH',
+    category: 'Spring AI Architecture',
+    readTimeMinutes: 9,
+    publishedLabel: 'Spring AI + Java Production Guide',
+    keyPoints: [
+      'Use `ChatClient` and `.entity(MyRecord.class)` (`BeanOutputConverter`) for type-safe JSON extraction portable across OpenAI, Claude, Gemini & Ollama.',
+      'Enforce `QuestionAnswerAdvisor.FILTER_EXPRESSION` tenant isolation sourced from verified JWT claims on shared `VectorStore` RAG collections.',
+      'Combine `SafeGuardAdvisor`, `MessageChatMemoryAdvisor`, Micrometer `gen_ai` telemetry, and Java ownership verification inside every `@Tool` method.',
+    ],
+    sections: [
+      {
+        heading: 'Why Enterprise Java Teams Adopt Spring AI Over Ad-Hoc Python Glue',
+        paragraphs: [
+          'Enterprise Deloitte platforms already rely on Spring Boot, Spring Security, PostgreSQL, OpenTelemetry, and Spring Data JPA. Rewriting customer auth, tenant isolation, and transactional lookups inside a separate Python microservice doubles infrastructure overhead. Spring AI brings unified `ChatClient`, `EmbeddingModel`, `VectorStore`, and `@Tool` calling straight into your Spring ApplicationContext.',
+          'Crucially, `ChatClient` keeps your business services decoupled from OpenAI, Anthropic Claude, Google Gemini, Azure OpenAI, or Ollama—switching providers requires changing only starter dependencies and `spring.ai.*` configuration.',
+        ],
+      },
+      {
+        heading: 'Non-Negotiable Production Rules: Advisors, Tenant Isolation & Guardrails',
+        paragraphs: [
+          'Model prompts through composable Advisors: `SafeGuardAdvisor` (policy filters) -> `MessageChatMemoryAdvisor` (bounded JDBC/Redis chat history by `conversationId`) -> `QuestionAnswerAdvisor` (`PgVectorStore` retrieval scoped strictly by `FILTER_EXPRESSION` `"tenantId == ..."` derived from JWT claims).',
+          'Finally, extract deterministic JSON outputs via `.entity(MyRecord.class)` (`BeanOutputConverter`) and guard every `@Tool` invocation with real Java authorization & database ownership checks—never prompt-only trust.',
+        ],
+      },
+    ],
+  },
 ];
 
 export const JFS_RESOURCES: ResourceItem[] = [
   // Official Docs
+  {
+    id: 'res-jfs-spring-ai',
+    title: 'Spring AI Reference Documentation (ChatClient, RAG, @Tool & Advisors)',
+    provider: 'Broadcom / Spring',
+    category: 'Official Docs',
+    trackId: 'JFS_BOTH',
+    url: 'https://docs.spring.io/spring-ai/reference/index.html',
+    description:
+      'Official guide to Spring AI 1.0: model portability (OpenAI/Claude/Gemini/Ollama), VectorStore RAG, Structured Output BeanOutputConverter, @Tool calling, ChatMemory & Evaluators.',
+    isOfficial: true,
+  },
+  {
+    id: 'res-jfs-spring-framework',
+    title: 'Spring Framework Core, IoC, AOP & Transaction Reference',
+    provider: 'Broadcom / Spring',
+    category: 'Official Docs',
+    trackId: 'JFS-CORE',
+    url: 'https://docs.spring.io/spring-framework/reference/core.html',
+    description:
+      'Deep authoritative reference for ApplicationContext, BeanPostProcessor lifecycle, CGLIB vs JDK AOP proxies, SpEL, and @Transactional semantics.',
+    isOfficial: true,
+  },
   {
     id: 'res-jfs-spring-docs',
     title: 'Spring Boot 3 & Spring Framework Reference Docs',

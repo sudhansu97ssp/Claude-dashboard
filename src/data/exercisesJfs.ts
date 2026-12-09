@@ -621,4 +621,184 @@ public class PricingCalculator {
     architecturalNotes:
       'Remember UI role guards are strictly for clean UX/navigation—always back `/api/admin/**` routes with Spring `@PreAuthorize("hasRole(\'ADMIN\')")` on the backend!',
   },
+  {
+    id: 'ex-jfs-9',
+    trackId: 'JFS-CORE',
+    domainCode: 'D1',
+    title: 'Lab 9: Fix Java 8 Streams, Optional.orElseGet & Bounded ThreadPoolExecutor',
+    difficulty: 'Applied',
+    estimatedMinutes: 14,
+    brief:
+      'Fix three production bugs in this Java 8–21 service: (1) `Collectors.toMap` crashes on duplicate `customerId` keys without a merge function, (2) `.orElse(createFallbackInDb(id))` runs eagerly on cache hits instead of `.orElseGet(...)`, and (3) `Executors.newFixedThreadPool(8)` uses an unbounded `LinkedBlockingQueue` that risks OOM.',
+    constraints: [
+      'Supply a merge function (`BigDecimal::add` or `(a, b) -> a`) inside `Collectors.toMap(...)`',
+      'Replace eager `.orElse(...)` with lazy `.orElseGet(() -> ...)`',
+      'Replace `Executors.newFixedThreadPool` with an explicit `ThreadPoolExecutor` using bounded `ArrayBlockingQueue` + `CallerRunsPolicy`',
+    ],
+    language: 'java',
+    starterCode: `@Service
+public class BillingAnalyticsService {
+    // BUG 1: Unbounded LinkedBlockingQueue risks OOM under slow DB stalls
+    private final ExecutorService pool = Executors.newFixedThreadPool(8);
+
+    public Map<String, BigDecimal> sumByCustomer(List<Invoice> invoices) {
+        // BUG 2: Crashes with IllegalStateException when a customer has >1 invoice!
+        return invoices.stream()
+            .collect(Collectors.toMap(Invoice::customerId, Invoice::amount));
+    }
+
+    public BillingProfile getOrProvision(String customerId) {
+        // BUG 3: Always executes createDefaultProfileInDb even when profile exists!
+        return profileRepo.findByCustomerId(customerId)
+            .orElse(createDefaultProfileInDb(customerId));
+    }
+}`,
+    checks: [
+      {
+        id: 'chk-j9-pool',
+        label: 'Replace Executors.newFixedThreadPool with bounded ThreadPoolExecutor + CallerRunsPolicy',
+        hint: 'Instantiate `new ThreadPoolExecutor(..., new ArrayBlockingQueue<>(...), new ThreadPoolExecutor.CallerRunsPolicy())`.',
+        requiredPatterns: ['ThreadPoolExecutor', 'ArrayBlockingQueue', 'CallerRunsPolicy'],
+        forbiddenPatterns: ['Executors.newFixedThreadPool'],
+      },
+      {
+        id: 'chk-j9-tomap',
+        label: 'Add merge function inside Collectors.toMap',
+        hint: 'Pass `BigDecimal::add` (or `(a, b) -> a.add(b)`) as the 3rd argument to `Collectors.toMap`.',
+        requiredPatterns: ['Collectors.toMap', 'add'],
+      },
+      {
+        id: 'chk-j9-orelseget',
+        label: 'Replace eager .orElse(...) with lazy .orElseGet(...)',
+        hint: 'Use `.orElseGet(() -> createDefaultProfileInDb(customerId))`.',
+        requiredPatterns: ['orElseGet'],
+        forbiddenPatterns: ['.orElse(createDefaultProfileInDb'],
+      },
+    ],
+    referenceSolution: `@Service
+public class BillingAnalyticsService {
+    private final ExecutorService pool = new ThreadPoolExecutor(
+        8, 16, 60L, TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(500),
+        new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
+    public Map<String, BigDecimal> sumByCustomer(List<Invoice> invoices) {
+        return invoices.stream()
+            .collect(Collectors.toMap(
+                Invoice::customerId,
+                Invoice::amount,
+                BigDecimal::add,
+                LinkedHashMap::new
+            ));
+    }
+
+    public BillingProfile getOrProvision(String customerId) {
+        return profileRepo.findByCustomerId(customerId)
+            .orElseGet(() -> createDefaultProfileInDb(customerId));
+    }
+}`,
+    architecturalNotes:
+      'Combining bounded `ThreadPoolExecutor` backpressure, merge-safe `Collectors.toMap`, and lazy `orElseGet` eliminates three silent production reliability hazards tested heavily in Deloitte Java technical rounds.',
+  },
+  {
+    id: 'ex-jfs-10',
+    trackId: 'JFS-CORE',
+    domainCode: 'D2',
+    title: 'Lab 10: Spring AI ChatClient + Tenant-Isolated RAG + Authorized @Tool',
+    difficulty: 'Architectural',
+    estimatedMinutes: 15,
+    brief:
+      'Harden this Spring AI copilot service: (1) isolate retrieved chunks per tenant via `QuestionAnswerAdvisor.FILTER_EXPRESSION` derived from verified JWT `tenantId`, (2) register `MessageChatMemoryAdvisor` with `ChatMemory.CONVERSATION_ID`, and (3) enforce `tenantId` ownership inside the `@Tool` method rather than trusting the LLM prompt.',
+    constraints: [
+      'Filter RAG `QuestionAnswerAdvisor` strictly using `FILTER_EXPRESSION` scoped to `tenantId`',
+      'Pass `ChatMemory.CONVERSATION_ID` in `.advisors(...)` for multi-turn memory isolation',
+      'Verify `tenantId` from `ToolContext` inside the `@Tool` repository query (`findByIdAndTenantId`)',
+    ],
+    language: 'java',
+    starterCode: `@Component
+class PolicyTools {
+    @Tool(description = "Fetch claim details by claim ID")
+    public String lookupClaim(UUID claimId) {
+        // BUG: Unscoped findById allows cross-tenant IDOR if prompt asks for another ID!
+        return claimRepo.findById(claimId).map(Claim::summary).orElse("Not found");
+    }
+}
+
+@Service
+public class ClaimsCopilotService {
+    private final ChatClient chatClient;
+
+    public ClaimsCopilotService(ChatClient.Builder builder, VectorStore vs, PolicyTools tools) {
+        // BUG: Missing QuestionAnswerAdvisor + MessageChatMemoryAdvisor
+        this.chatClient = builder.defaultTools(tools).build();
+    }
+
+    public String ask(String tenantId, String conversationId, String prompt) {
+        return chatClient.prompt().user(prompt).call().content();
+    }
+}`,
+    checks: [
+      {
+        id: 'chk-j10-rag',
+        label: 'Attach QuestionAnswerAdvisor + tenant FILTER_EXPRESSION',
+        hint: 'Add `QuestionAnswerAdvisor` in builder/call and set `QuestionAnswerAdvisor.FILTER_EXPRESSION` with `tenantId`.',
+        requiredPatterns: ['QuestionAnswerAdvisor', 'FILTER_EXPRESSION', 'tenantId'],
+      },
+      {
+        id: 'chk-j10-memory',
+        label: 'Attach MessageChatMemoryAdvisor + CONVERSATION_ID',
+        hint: 'Wire `MessageChatMemoryAdvisor` and pass `ChatMemory.CONVERSATION_ID`.',
+        requiredPatterns: ['MessageChatMemoryAdvisor', 'CONVERSATION_ID'],
+      },
+      {
+        id: 'chk-j10-tool',
+        label: 'Enforce tenantId in ToolContext inside @Tool method',
+        hint: 'Read `tenantId` from `ToolContext` and call `findByIdAndTenantId(claimId, tenantId)`.',
+        requiredPatterns: ['@Tool', 'ToolContext', 'findByIdAndTenantId'],
+      },
+    ],
+    referenceSolution: `@Component
+class PolicyTools {
+    @Tool(description = "Fetch claim details by claim ID")
+    public String lookupClaim(UUID claimId, ToolContext ctx) {
+        String tenantId = (String) ctx.getContext().get("tenantId");
+        return claimRepo.findByIdAndTenantId(claimId, tenantId)
+            .map(Claim::summary)
+            .orElse("Claim not found for tenant");
+    }
+}
+
+@Service
+public class ClaimsCopilotService {
+    private final ChatClient chatClient;
+
+    public ClaimsCopilotService(
+            ChatClient.Builder builder,
+            VectorStore vs,
+            ChatMemory memory,
+            PolicyTools tools) {
+        this.chatClient = builder
+            .defaultAdvisors(
+                MessageChatMemoryAdvisor.builder(memory).build(),
+                QuestionAnswerAdvisor.builder(vs).build()
+            )
+            .defaultTools(tools)
+            .build();
+    }
+
+    public String ask(String tenantId, String conversationId, String prompt) {
+        return chatClient.prompt()
+            .user(prompt)
+            .advisors(a -> a
+                .param(ChatMemory.CONVERSATION_ID, conversationId)
+                .param(QuestionAnswerAdvisor.FILTER_EXPRESSION, "tenantId == '" + tenantId + "'"))
+            .toolContext(Map.of("tenantId", tenantId))
+            .call()
+            .content();
+    }
+}`,
+    architecturalNotes:
+      'LLMs must never be treated as an authorization boundary. Enforcing tenant metadata filters on `VectorStore` retrieval AND checking authenticated `tenantId` inside Java `@Tool` methods guarantees strict multi-tenant data isolation.',
+  },
 ];
